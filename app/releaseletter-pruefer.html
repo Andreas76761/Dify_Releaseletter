@@ -264,6 +264,12 @@
   .dz-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
   .dz-hint{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:7px}
   .dz-hint::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pass);display:inline-block}
+  .paste-box{margin:14px 0 4px;display:flex;flex-direction:column;gap:9px}
+  .paste-label{font-size:13px;font-weight:600;color:var(--ink-soft)}
+  .paste-box textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:96px;padding:11px 13px;
+    font-family:var(--mono);font-size:12.5px;line-height:1.5;border:1px solid var(--line-strong);
+    border-radius:var(--radius-sm);background:var(--panel);color:var(--ink)}
+  .paste-box .btn{align-self:flex-start}
   .import-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);
     margin:6px 0 12px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm)}
   .langtag{font-family:var(--mono);font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent-ink)}
@@ -378,12 +384,17 @@
     <div class="dropzone" id="dropzone">
       <div class="dz-icon" aria-hidden="true">⬆</div>
       <div class="dz-title" data-i18n="imp_title">Tickets importieren</div>
-      <div class="dz-sub" data-i18n="imp_sub">Word-Dateien (.docx) — als Ordner oder einzeln. Quelle und Dify-Ergebnis werden automatisch erkannt und je Ticketnummer gepaart.</div>
+      <div class="dz-sub" data-i18n="imp_sub">Word (.docx), Excel (.xlsx) oder Text (.txt/.csv) — als Ordner oder einzeln. Quelle und Dify-Ergebnis werden automatisch erkannt und je Ticketnummer gepaart.</div>
       <div class="dz-btns">
         <label class="btn primary"><span data-i18n="imp_folder">Ordner wählen</span><input type="file" id="inp-folder" webkitdirectory directory multiple hidden></label>
-        <label class="btn"><span data-i18n="imp_files">Dateien wählen</span><input type="file" id="inp-files" accept=".docx" multiple hidden></label>
+        <label class="btn"><span data-i18n="imp_files">Dateien wählen</span><input type="file" id="inp-files" accept=".docx,.xlsx,.xlsm,.txt,.md,.csv,.xml" multiple hidden></label>
       </div>
       <div class="dz-hint" data-i18n="imp_hint">Dateien werden nur lokal im Browser verarbeitet und nicht hochgeladen.</div>
+    </div>
+    <div class="paste-box">
+      <label for="imp-paste" class="paste-label" data-i18n="imp_paste_title">…oder Ticket-Text einfügen</label>
+      <textarea id="imp-paste" rows="5" data-i18n-ph="imp_paste_ph" placeholder="Jira-Export oder Dify-Releaseletter hier einfügen (Ticketnummer wird erkannt)…"></textarea>
+      <button class="btn primary" onclick="importPasted()" data-i18n="imp_paste_btn">Text übernehmen</button>
     </div>
     <div id="import-list"></div>
   </div>
@@ -470,7 +481,7 @@
       <div class="dz-sub" data-i18n="ji_sub">Word-Dateien (.docx) der Jira-Tickets — als Ordner oder einzeln. Ticketnummer und Sprache werden automatisch erkannt.</div>
       <div class="dz-btns">
         <label class="btn primary"><span data-i18n="imp_folder">Ordner wählen</span><input type="file" id="inp-jfolder" webkitdirectory directory multiple hidden></label>
-        <label class="btn"><span data-i18n="imp_files">Dateien wählen</span><input type="file" id="inp-jfiles" accept=".docx" multiple hidden></label>
+        <label class="btn"><span data-i18n="imp_files">Dateien wählen</span><input type="file" id="inp-jfiles" accept=".docx,.xlsx,.xlsm,.txt,.md,.csv,.xml" multiple hidden></label>
       </div>
       <div class="dz-hint" data-i18n="imp_hint">Dateien werden nur lokal im Browser verarbeitet und nicht hochgeladen.</div>
     </div>
@@ -1199,10 +1210,12 @@ const I18N = {
     d_nodify:"Ohne Releaseletter", th_lang:"Sprache",
     verdict_none:"Offen", verdict_none_t:"Zu diesem Ticket liegt noch kein Dify-Releaseletter vor. Unten steht die aus der Quelle belegbare Lösung als Entwurf.",
     tab_import:"Import",
-    imp_title:"Tickets importieren", imp_sub:"Word-Dateien (.docx) — als Ordner oder einzeln. Quelle und Dify-Ergebnis werden automatisch erkannt und je Ticketnummer gepaart.",
+    imp_title:"Tickets importieren", imp_sub:"Word (.docx), Excel (.xlsx) oder Text (.txt/.csv) — als Ordner oder einzeln. Quelle und Dify-Ergebnis werden automatisch erkannt und je Ticketnummer gepaart.",
     imp_folder:"Ordner wählen", imp_files:"Dateien wählen",
     imp_hint:"Dateien werden nur lokal im Browser verarbeitet und nicht hochgeladen.",
-    imp_nodocx:"Keine .docx-Dateien gefunden.", imp_empty:"Kein lesbarer Text gefunden.",
+    imp_nodocx:"Keine unterstützten Dateien gefunden (.docx, .xlsx, .txt, .csv).", imp_empty:"Kein lesbarer Text gefunden.",
+    imp_unsupported:"Dateityp nicht unterstützt.", imp_pastename:"(Eingefügter Text)",
+    imp_paste_title:"…oder Ticket-Text einfügen", imp_paste_ph:"Jira-Export oder Dify-Releaseletter hier einfügen (Ticketnummer wird erkannt)…", imp_paste_btn:"Text übernehmen",
     b7:"Maßnahmen für Dify — Zusammenfassung", b7d:"Was ändern · Beispiel DE/EN · manuell prüfen oder verwerfen",
     m_approve:"Prüfen", m_cancel:"Verwerfen", m_open:"offen", m_approved:"geprüft ✓", m_cancelled:"verworfen ✕",
     tab_analyse:"Analyse",
@@ -1285,10 +1298,12 @@ const I18N = {
     d_nodify:"Without release letter", th_lang:"Language",
     verdict_none:"Open", verdict_none_t:"No Dify release letter exists for this ticket yet. Below is the source-backed solution as a draft.",
     tab_import:"Import",
-    imp_title:"Import tickets", imp_sub:"Word files (.docx) — as a folder or individually. Source and Dify result are detected automatically and paired by ticket number.",
+    imp_title:"Import tickets", imp_sub:"Word (.docx), Excel (.xlsx) or text (.txt/.csv) — as a folder or individually. Source and Dify result are detected automatically and paired by ticket number.",
     imp_folder:"Choose folder", imp_files:"Choose files",
     imp_hint:"Files are processed locally in your browser and never uploaded.",
-    imp_nodocx:"No .docx files found.", imp_empty:"No readable text found.",
+    imp_nodocx:"No supported files found (.docx, .xlsx, .txt, .csv).", imp_empty:"No readable text found.",
+    imp_unsupported:"File type not supported.", imp_pastename:"(Pasted text)",
+    imp_paste_title:"…or paste ticket text", imp_paste_ph:"Paste a Jira export or Dify release letter here (ticket number is detected)…", imp_paste_btn:"Use text",
     b7:"Measures for Dify — summary", b7d:"What to change · example DE/EN · approve or dismiss manually",
     m_approve:"Approve", m_cancel:"Dismiss", m_open:"open", m_approved:"approved ✓", m_cancelled:"dismissed ✕",
     tab_analyse:"Analysis",
@@ -1701,7 +1716,15 @@ function detectPII(dify, jira, jiraText){
   // remove overlaps (keep first/longest)
   const kept=[]; let lastEnd=-1;
   for(const r of ranges){ if(r.start>=lastEnd){kept.push(r);lastEnd=r.end;} }
-  return kept;
+  // suppress false positives: whitelisted product/domain terms, and VIN-shaped
+  // tokens that are not plausibly a VIN (a real VIN always mixes letters + digits).
+  const wl=whitelistWords();
+  return kept.filter(r=>{
+    const txt=dify.slice(r.start,r.end).trim();
+    if(wl.has(txt.toLowerCase())) return false;
+    if(r.type==="VIN" && !(/[A-Za-z]/.test(txt) && /\d/.test(txt))) return false;
+    return true;
+  });
 }
 function renderPII(dify, ranges){
   if(!ranges.length) return {html:null, count:0, types:{}};
@@ -2297,6 +2320,7 @@ function setMeasure(btn,state){
     const de=LANG==="de", sum=wrap.querySelector(".m-summary");
     if(sum) sum.innerHTML=`${cards.length} ${de?"Maßnahmen":"measures"} · ${de?"offen":"open"} <b>${c.open}</b> · ${de?"geprüft":"approved"} <b>${c.approved}</b> · ${de?"verworfen":"cancelled"} <b>${c.cancelled}</b>`;
   }
+  saveState();
 }
 
 /* ============================ ui wiring ============================ */
@@ -2313,6 +2337,7 @@ function refreshSelects(){
 }
 function applyStatic(){
   document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n);});
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{el.setAttribute("placeholder",t(el.dataset.i18nPh));});
   document.title = LANG==="de" ? "Releaseletter-Prüfer · Jira ↔ Dify" : "Releaseletter Checker · Jira ↔ Dify";
 }
 function setLang(l){
@@ -2376,6 +2401,30 @@ const DASH_MEASURES=[
    exDe:"Ticketnummer + je Aussage „[belegt]“ / „[redaktionell]“. Bsp.: „Aim: … (ONESCM-10263) [belegt]“",exEn:"Ticket number + “[verified]”/“[editorial]” per statement. E.g. “Aim: … (ONESCM-10263) [verified]”"}
 ];
 const DMSTATE={}; const DDELETED=new Set();
+
+/* ---- persistence (localStorage, per-viewer; safe if unavailable) ---- */
+const LS_KEY="rlp.state.v1";
+function saveState(){
+  try{
+    const wl=(document.getElementById("an-white")||{}).value||"";
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      tickets:TICKETS, mstate:MSTATE, dmstate:DMSTATE, ddeleted:[...DDELETED], whitelist:wl
+    }));
+  }catch(e){}
+}
+function loadState(){
+  let data=null;
+  try{ const raw=localStorage.getItem(LS_KEY); if(raw) data=JSON.parse(raw); }catch(e){ data=null; }
+  if(!data || typeof data!=="object") return false;
+  try{
+    if(Array.isArray(data.tickets)){ TICKETS.length=0; data.tickets.forEach(tk=>{ if(tk&&tk.id) TICKETS.push(tk); }); }
+    if(data.mstate && typeof data.mstate==="object"){ Object.keys(MSTATE).forEach(k=>delete MSTATE[k]); Object.assign(MSTATE,data.mstate); }
+    if(data.dmstate && typeof data.dmstate==="object"){ Object.keys(DMSTATE).forEach(k=>delete DMSTATE[k]); Object.assign(DMSTATE,data.dmstate); }
+    if(Array.isArray(data.ddeleted)){ DDELETED.clear(); data.ddeleted.forEach(x=>DDELETED.add(x)); }
+    if(typeof data.whitelist==="string" && data.whitelist.trim()){ const el=document.getElementById("an-white"); if(el) el.value=data.whitelist; }
+  }catch(e){}
+  return true;
+}
 function renderDashMeasures(){
   const de=LANG==="de";
   const items=DASH_MEASURES.filter(m=>!DDELETED.has(m.id));
@@ -2401,9 +2450,9 @@ function renderDashMeasures(){
       <span class="desc">${de?"Beispiel DE/EN · einzeln prüfen oder löschen":"example DE/EN · approve or delete individually"}</span>${restore}</div>
     <div class="bbody">${body}</div></section>`;
 }
-function dmCheck(id){ DMSTATE[id]=DMSTATE[id]==="checked"?"open":"checked"; renderDashboard(); }
-function dmDelete(id){ DDELETED.add(id); renderDashboard(); }
-function dmReset(){ DDELETED.clear(); renderDashboard(); }
+function dmCheck(id){ DMSTATE[id]=DMSTATE[id]==="checked"?"open":"checked"; saveState(); renderDashboard(); }
+function dmDelete(id){ DDELETED.add(id); saveState(); renderDashboard(); }
+function dmReset(){ DDELETED.clear(); saveState(); renderDashboard(); }
 
 function setView(v){
   CURVIEW=v;
@@ -2497,6 +2546,7 @@ function addCurrentToDashboard(btn){
 function upsertTicket(entry){
   const i=TICKETS.findIndex(tk=>tk.id===entry.id && (tk.lang||"")===(entry.lang||"") && String(entry.id).charAt(0)!=="#");
   if(i>=0) TICKETS[i]=entry; else TICKETS.push(entry);
+  saveState();
 }
 
 /* ================= DOCX import (folder or files) ================= */
@@ -2526,6 +2576,60 @@ async function extractZipEntry(buf, name){
     p+=46+nameLen+extraLen+commentLen;
   }
   return null;
+}
+function xmlDecode(s){
+  return (s||"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">")
+    .replace(/&quot;/g,'"').replace(/&apos;/g,"'")
+    .replace(/&#(\d+);/g,(m,d)=>String.fromCharCode(+d))
+    .replace(/&#x([0-9a-fA-F]+);/g,(m,h)=>String.fromCharCode(parseInt(h,16)));
+}
+// names of all entries in a ZIP (central directory scan)
+function zipEntryNames(buf){
+  const dv=new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  let eocd=-1;
+  for(let i=buf.length-22;i>=0 && i>buf.length-22-65536;i--){ if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;} }
+  if(eocd<0) return [];
+  let p=dv.getUint32(eocd+16,true); const cdCount=dv.getUint16(eocd+10,true);
+  const td=new TextDecoder(); const names=[];
+  for(let n=0;n<cdCount;n++){
+    if(dv.getUint32(p,true)!==0x02014b50) break;
+    const nameLen=dv.getUint16(p+28,true), extraLen=dv.getUint16(p+30,true), commentLen=dv.getUint16(p+32,true);
+    names.push(td.decode(buf.subarray(p+46,p+46+nameLen)));
+    p+=46+nameLen+extraLen+commentLen;
+  }
+  return names;
+}
+// .xlsx / .xlsm -> plain text (shared strings resolved, rows tab-separated)
+async function readXlsx(file){
+  const buf=new Uint8Array(await file.arrayBuffer());
+  const names=zipEntryNames(buf);
+  let shared=[];
+  const ss=await extractZipEntry(buf,"xl/sharedStrings.xml");
+  if(ss){ shared=[...ss.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)].map(m=>
+    xmlDecode([...m[1].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x=>x[1]).join(""))); }
+  const sheets=names.filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/i.test(n))
+    .sort((a,b)=>(+(a.match(/(\d+)/)||[])[1]||0)-(+(b.match(/(\d+)/)||[])[1]||0));
+  const lines=[];
+  for(const sh of sheets){
+    const xml=await extractZipEntry(buf,sh); if(!xml) continue;
+    for(const rm of xml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)){
+      const cells=[...rm[1].matchAll(/<c\b([^>]*)>([\s\S]*?)<\/c>/g)].map(cm=>{
+        const attrs=cm[1], body=cm[2];
+        const type=(/t="([^"]+)"/.exec(attrs)||[])[1]||"";
+        const vm=/<v\b[^>]*>([\s\S]*?)<\/v>/.exec(body);
+        const isM=/<is\b[^>]*>([\s\S]*?)<\/is>/.exec(body);
+        if(type==="s" && vm){ const i=+vm[1]; return shared[i]!==undefined?shared[i]:""; }
+        if(type==="inlineStr" && isM){ return xmlDecode([...isM[1].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x=>x[1]).join("")); }
+        if(vm) return xmlDecode(vm[1]);
+        return "";
+      });
+      const line=cells.join("\t").replace(/\t+$/,"");
+      if(line.trim()) lines.push(line);
+    }
+  }
+  const out=lines.join("\n").trim();
+  if(!out) throw t("imp_empty");
+  return out;
 }
 function docxXmlToText(xml){
   let s=xml.replace(/<w:tab\b[^>]*\/?>/g,"\t")
@@ -2560,27 +2664,50 @@ function detectLang(name,text){
   const de=(text.match(/\b(und|der|die|das|Änderung|Freigabe|Fahrzeug|nicht)\b/gi)||[]).length;
   return en>de? "en":"de";
 }
-async function importFiles(list){
-  const docs=[...list].filter(f=>/\.docx$/i.test(f.name));
-  const rows=[];
-  if(!docs.length){ renderImportList([{name:"—",status:"err",msg:t("imp_nodocx")}]); return; }
+const IMPORT_RE=/\.(docx|xlsx|xlsm|txt|md|csv|xml)$/i;
+async function readAnyFile(f){
+  if(/\.docx$/i.test(f.name)) return readDocx(f);
+  if(/\.(xlsx|xlsm)$/i.test(f.name)) return readXlsx(f);
+  if(/\.(txt|md|csv|xml)$/i.test(f.name)) return (await f.text());
+  throw t("imp_unsupported");
+}
+// pair parsed {name,text} items into tickets (Jira source ↔ Dify result per ticket id)
+function ingest(parsed, rows){
   const sources={}, difys=[];
-  for(const f of docs){
-    try{
-      const text=await readDocx(f);
-      if(!text || text.length<5){ rows.push({name:f.name,status:"err",msg:t("imp_empty")}); continue; }
-      const role=detectRole(text), id=detectTicket(text)||("?"+f.name), lang=detectLang(f.name,text);
-      if(role==="jira"){ sources[id]={text,lang}; }
-      else { difys.push({id,lang,text}); }
-      rows.push({name:f.name,status:"ok",role,id,lang});
-    }catch(e){ rows.push({name:f.name,status:"err",msg:String(e)}); }
+  for(const p of parsed){
+    const role=detectRole(p.text), id=detectTicket(p.text)||("?"+p.name), lang=detectLang(p.name,p.text);
+    if(role==="jira"){ sources[id]={text:p.text,lang}; }
+    else { difys.push({id,lang,text:p.text}); }
+    rows.push({name:p.name,status:"ok",role,id,lang});
   }
   difys.forEach(d=>{ const s=sources[d.id]; upsertTicket({id:d.id,lang:d.lang,jira:s?s.text:"",dify:d.text,noDify:false}); });
   Object.keys(sources).forEach(id=>{ if(!difys.some(d=>d.id===id)) upsertTicket({id,lang:sources[id].lang,jira:sources[id].text,dify:"",noDify:true}); });
+  saveState();
   renderImportList(rows);
   renderDashboard();
   if(CURVIEW==="jira") renderJiraImport();
   if(CURVIEW==="translate") renderTranslate();
+}
+async function importFiles(list){
+  const files=[...list].filter(f=>IMPORT_RE.test(f.name));
+  const rows=[];
+  if(!files.length){ renderImportList([{name:"—",status:"err",msg:t("imp_nodocx")}]); return; }
+  const parsed=[];
+  for(const f of files){
+    try{
+      const text=await readAnyFile(f);
+      if(!text || text.length<5){ rows.push({name:f.name,status:"err",msg:t("imp_empty")}); continue; }
+      parsed.push({name:f.name,text});
+    }catch(e){ rows.push({name:f.name,status:"err",msg:String(e)}); }
+  }
+  ingest(parsed, rows);
+}
+function importPasted(){
+  const ta=document.getElementById("imp-paste"); if(!ta) return;
+  const txt=(ta.value||"").trim();
+  if(txt.length<5){ renderImportList([{name:t("imp_pastename"),status:"err",msg:t("imp_empty")}]); return; }
+  ingest([{name:t("imp_pastename"),text:txt}], []);
+  ta.value="";
 }
 function renderImportList(rows){
   const host=document.getElementById("import-list");
@@ -2735,7 +2862,7 @@ function loadAnalyseExamples(){
   document.getElementById("an-en").value=EX2_DIFY;
   runAnalyse();
 }
-function resetWhitelist(){ document.getElementById("an-white").value=WHITELIST_DEFAULT.join(", "); runAnalyse(); }
+function resetWhitelist(){ document.getElementById("an-white").value=WHITELIST_DEFAULT.join(", "); saveState(); runAnalyse(); }
 function _wlTerms(str){ return (str||"").split(/[,;\n\r]+/).map(s=>s.trim()).filter(Boolean); }
 function exportWhitelist(btn){
   const terms=_wlTerms(document.getElementById("an-white").value);
@@ -2761,6 +2888,7 @@ function importWhitelist(input){
     const merged=cur.concat(added);
     document.getElementById("an-white").value=merged.join(", ");
     input.value="";
+    saveState();
     runAnalyse();
     alert(de ? (added.length+" neue(r) Begriff(e) importiert — gesamt "+merged.length+".") : (added.length+" new term(s) imported — total "+merged.length+"."));
   };
@@ -3001,6 +3129,8 @@ wireJiraUpload();
 document.getElementById("an-de").value=EX_DIFY;
 document.getElementById("an-en").value=EX2_DIFY;
 document.getElementById("an-white").value=WHITELIST_DEFAULT.join(", ");
+loadState();   // restore saved tickets, measure state and whitelist (overrides defaults)
+const _anw=document.getElementById("an-white"); if(_anw) _anw.addEventListener("input",saveState);
 document.getElementById("jira").value=EX2_JIRA;
 document.getElementById("dify").value=EX2_DIFY;
 ALT_LANG=LANG;
