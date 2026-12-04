@@ -418,10 +418,10 @@
       <textarea id="imp-paste" rows="5" data-i18n-ph="imp_paste_ph" placeholder="Jira-Export oder Dify-Releaseletter hier einfügen (Ticketnummer wird erkannt)…"></textarea>
       <button class="btn primary" onclick="importPasted()" data-i18n="imp_paste_btn">Text übernehmen</button>
     </div>
-    <div id="import-list"></div>
+    <div id="import-list" aria-live="polite"></div>
   </div>
 
-  <div id="view-dashboard"></div>
+  <div id="view-dashboard" aria-live="polite"></div>
 
   <div id="view-single" hidden>
   <div class="config">
@@ -464,7 +464,7 @@
     <span class="hint-inline" data-i18n="hint_multi">Für mehrere Tickets: Felder je Ticket nacheinander prüfen.</span>
   </div>
 
-  <div id="results"></div>
+  <div id="results" aria-live="polite"></div>
   </div><!-- /view-single -->
 
   <div id="view-analyse" hidden>
@@ -493,7 +493,7 @@
       <span class="spacer"></span>
       <span class="hint-inline" data-i18n="an2_hint">Heuristische Prüfung im Browser — ersetzt kein professionelles Lektorat.</span>
     </div>
-    <div id="analyse-results"></div>
+    <div id="analyse-results" aria-live="polite"></div>
   </div>
 
   <div id="view-jira" hidden>
@@ -512,7 +512,7 @@
 
   <div id="view-translate" hidden>
     <p class="an2-lead" data-i18n="tr_note">Deutsche Aufbereitung und Zusammenfassung jedes importierten Jira-Tickets. Feldlabels, Status/Typ/Resolution und Glossar-Begriffe werden übersetzt; der Freitext wird glossar-gestützt aufbereitet. Eine vollständige Freitext-Übersetzung ist nur über die lokale Browser-KI (falls verfügbar) oder einen externen Dienst möglich — ein Artifact darf externe Dienste nicht aufrufen.</p>
-    <div id="translate-results"></div>
+    <div id="translate-results" aria-live="polite"></div>
   </div>
 
   <div id="view-n8n" hidden>
@@ -1235,7 +1235,7 @@ const I18N = {
     tab_dashboard:"Dashboard", tab_single:"Einzeltest",
     prompt_head:"Fertige Prompt-Bausteine (in den Dify-Prompt einfügen)",
     prompt_lead:"Vier Regeln gegen die häufigsten Fehlableitungen — als Klartext in den System-/Aufgaben-Prompt kopieren.",
-    d_perticket:"Einzeltest je Ticket", d_open:"Öffnen",
+    d_perticket:"Einzeltest je Ticket", d_open:"Öffnen", d_exportall:"Alle als CSV exportieren",
     d_tickets:"Tickets", d_avgcov:"Ø Feld-Abdeckung", d_halluc:"Halluzinationsquote", d_piit:"PII gesamt", d_crit:"Kritisch gesamt",
     d_dist:"Freigabe-Verteilung", th_ticket:"Ticket", th_title:"Titel", th_cov:"Abdeckung", th_phantom:"Phantom",
     d_empty:"Noch keine Tickets. Lade ein Beispiel oder füge im Einzeltest ein Ticket hinzu.",
@@ -1325,7 +1325,7 @@ const I18N = {
     tab_dashboard:"Dashboard", tab_single:"Single test",
     prompt_head:"Ready-to-use prompt blocks (paste into the Dify prompt)",
     prompt_lead:"Four rules against the most common misderivations — copy as plain text into the system/task prompt.",
-    d_perticket:"Single test per ticket", d_open:"Open",
+    d_perticket:"Single test per ticket", d_open:"Open", d_exportall:"Export all as CSV",
     d_tickets:"Tickets", d_avgcov:"Avg field coverage", d_halluc:"Hallucination rate", d_piit:"PII total", d_crit:"Critical total",
     d_dist:"Release verdict split", th_ticket:"Ticket", th_title:"Title", th_cov:"Coverage", th_phantom:"Phantom",
     d_empty:"No tickets yet. Load an example or add a ticket from the single test.",
@@ -2517,10 +2517,10 @@ const TODO_SEED=[
   {id:"t-import", de:"Import erweitert: .xlsx, .txt/.csv und Text einfügen", en:"Broadened import: .xlsx, .txt/.csv and paste text", cat:"app", status:"done", date:"2026-11-28"},
   {id:"t-pii", de:"Whitelist in PII-Detektor, VIN-Erkennung geschärft", en:"Whitelist wired into PII detector, VIN detection tightened", cat:"app", status:"done", date:"2026-11-28"},
   {id:"t-merge", de:"PR #1 nach main gemergt", en:"Merged PR #1 into main", cat:"repo", status:"done", date:"2026-11-28"},
-  {id:"t-batch", de:"Gesamt-/Batch-Export über das Dashboard (alle Tickets als CSV)", en:"Dashboard-wide batch export (all tickets as CSV)", cat:"app", status:"open", date:"2026-12-01"},
+  {id:"t-batch", de:"Gesamt-/Batch-Export über das Dashboard (alle Tickets als CSV)", en:"Dashboard-wide batch export (all tickets as CSV)", cat:"app", status:"done", date:"2026-12-04"},
+  {id:"t-a11y", de:"aria-live für alle dynamischen Ergebnisse (Barrierefreiheit)", en:"aria-live for all dynamic results (accessibility)", cat:"app", status:"done", date:"2026-12-04"},
   {id:"t-altlang", de:"Alternative & Zusammenfassung auch auf Englisch ausgeben", en:"Output generated alternative & summary in English too", cat:"app", status:"open", date:"2026-12-01"},
-  {id:"t-a11y", de:"aria-live für alle dynamischen Ergebnisse (Barrierefreiheit)", en:"aria-live for all dynamic results (accessibility)", cat:"app", status:"open", date:"2026-12-01"},
-  {id:"t-tests", de:"Automatisierte Tests/CI für die Regel-Engine", en:"Automated tests/CI for the rule engine", cat:"repo", status:"open", date:"2026-12-01"},
+  {id:"t-tests", de:"Automatisierte Tests/CI für die Regel-Engine", en:"Automated tests/CI for the rule engine", cat:"repo", status:"done", date:"2026-12-04"},
   {id:"t-wlurl", de:"WHITELIST_URL auf echten internen Ort setzen", en:"Set WHITELIST_URL to the real internal location", cat:"cfg", status:"open", date:"2026-12-01"},
   {id:"t-creds", de:"Dify/n8n: Modelle & Credentials nach Import setzen", en:"Dify/n8n: set models & credentials after import", cat:"pipe", status:"open", date:"2026-12-01"},
   {id:"t-fulltrans", de:"Volltext-Übersetzung: externe/Server-Option prüfen", en:"Full-text translation: evaluate external/server option", cat:"app", status:"open", date:"2026-12-01"}
@@ -2630,12 +2630,30 @@ function renderDashboard(){
       </div>
     </section>
     <section class="block">
-      <div class="bhead"><h3>${t("d_perticket")}</h3></div>
+      <div class="bhead"><h3>${t("d_perticket")}</h3><button class="btn" style="margin-left:auto" onclick="exportDashboardCSV()">${t("d_exportall")}</button></div>
       <div class="bbody"><div class="tscroll"><table>
         <thead><tr><th>${t("th_ticket")}</th><th>${t("th_title")}</th><th>${t("th_lang")}</th><th>${t("th_verdict")}</th><th>${t("sev_fail")}</th><th>${t("sev_warn")}</th><th>${t("kpi_pii")}</th><th>${t("th_phantom")}</th><th>${t("th_cov")}</th><th></th></tr></thead>
         <tbody>${trows}</tbody></table></div></div>
     </section>
     ${renderDashMeasures()}`;
+}
+function exportDashboardCSV(){
+  if(!TICKETS.length) return;
+  const de=LANG==="de";
+  const vlbl={block:t("verdict_block"),cond:t("verdict_cond"),ok:t("verdict_ok"),none:t("verdict_none")};
+  const head=[de?"Ticket":"Ticket",de?"Titel":"Title",de?"Sprache":"Language",de?"Urteil":"Verdict",
+    de?"Kritisch":"Critical",de?"Warnungen":"Warnings",de?"Hinweise":"Hints","PII",de?"Phantom":"Phantom",
+    de?"Abdeckung %":"Coverage %",de?"Dify vorhanden":"Dify present"];
+  const esc=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
+  const lines=[head.map(esc).join(";")];
+  TICKETS.forEach(tk=>{
+    const a=computeAnalysis(tk.jira,tk.dify), nd=a.noDify;
+    lines.push([tk.id||a.id, a.title, (tk.lang||"").toUpperCase(), vlbl[a.verdict],
+      nd?"":a.counts.fail, nd?"":a.counts.warn, nd?"":a.counts.hint, nd?"":a.piiCount,
+      nd?"":a.phantomIds.length, nd?"":a.coverage, nd?(de?"nein":"no"):(de?"ja":"yes")
+    ].map(esc).join(";"));
+  });
+  downloadFile((de?"dashboard-uebersicht":"dashboard-overview")+".csv","text/csv","﻿"+lines.join("\r\n"));
 }
 function openTicket(idx){
   const tk=TICKETS[idx];
