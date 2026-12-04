@@ -270,6 +270,27 @@
     font-family:var(--mono);font-size:12.5px;line-height:1.5;border:1px solid var(--line-strong);
     border-radius:var(--radius-sm);background:var(--panel);color:var(--ink)}
   .paste-box .btn{align-self:flex-start}
+  .todo-add{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:4px 0 14px}
+  .todo-add #todo-title{flex:1;min-width:220px;padding:9px 12px;font-size:13px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--panel);color:var(--ink)}
+  .todo-add #todo-cat,.todo-add #todo-date{padding:8px 10px;font-size:13px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--panel);color:var(--ink)}
+  .todo-summary{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);margin:2px 0 12px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm)}
+  .todo-summary .ts-open b{color:var(--warn-ink)} .todo-summary .ts-wip b{color:var(--accent-ink)} .todo-summary .ts-done b{color:var(--pass-ink)}
+  .todo-filters{margin-left:auto;display:inline-flex;gap:6px}
+  .todo-fbtn{padding:4px 11px;font-size:12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--panel);color:var(--ink-soft);cursor:pointer}
+  .todo-fbtn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  .todo-table{width:100%;border-collapse:collapse;font-size:13px}
+  .todo-table th{text-align:left;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--line)}
+  .todo-table td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .todo-title{color:var(--ink)}
+  .todo-pill{min-width:76px;padding:4px 10px;font-size:11.5px;font-weight:700;border-radius:999px;border:1px solid transparent;cursor:pointer}
+  .tp-open{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn)}
+  .tp-wip{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
+  .tp-done{background:var(--pass-bg);color:var(--pass-ink);border-color:var(--pass)}
+  .todo-row.st-done .todo-title{color:var(--muted);text-decoration:line-through}
+  .todo-cat{font-size:11px;padding:2px 8px;border-radius:4px;background:var(--accent-soft);color:var(--accent-ink)}
+  .todo-date{padding:5px 8px;font-size:12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel);color:var(--ink)}
+  .todo-del{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius-sm);padding:5px 9px;cursor:pointer;font-size:13px}
+  .todo-del:hover{border-color:var(--fail);background:var(--fail-bg)}
   .import-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);
     margin:6px 0 12px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm)}
   .langtag{font-family:var(--mono);font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent-ink)}
@@ -378,6 +399,7 @@
     <button id="tab-jira" class="tab" aria-selected="false" onclick="setView('jira')" data-i18n="tab_jira">Jira-Import</button>
     <button id="tab-translate" class="tab" aria-selected="false" onclick="setView('translate')" data-i18n="tab_translate">Übersetzung</button>
     <button id="tab-n8n" class="tab" aria-selected="false" onclick="setView('n8n')" data-i18n="tab_n8n">N8N Workflow</button>
+    <button id="tab-todo" class="tab" aria-selected="false" onclick="setView('todo')" data-i18n="tab_todo">To-Do</button>
   </nav>
 
   <div id="view-import" hidden>
@@ -1148,6 +1170,17 @@
     </script>
   </div>
 
+  <div id="view-todo" hidden>
+    <p class="an2-lead" data-i18n="todo_lead">Offene Aktivitäten und To-Dos zum Abarbeiten — mit Status und Datum. Alles wird lokal im Browser gespeichert und bleibt nach dem Neuladen erhalten.</p>
+    <div class="todo-add">
+      <input type="text" id="todo-title" data-i18n-ph="todo_ph" placeholder="Neue Aufgabe…" onkeydown="if(event.key==='Enter')addTodo()">
+      <select id="todo-cat" aria-label="Bereich / Area"></select>
+      <input type="date" id="todo-date" aria-label="Datum / Date">
+      <button class="btn primary" onclick="addTodo()" data-i18n="todo_add">Hinzufügen</button>
+    </div>
+    <div id="todo-list" aria-live="polite"></div>
+  </div>
+
   <footer class="foot">
     <span data-i18n="foot_l">Releaseletter-Prüfer · Prototyp für Faktentreue &amp; Datenschutz</span>
     <span data-i18n="foot_r">2 Sprachen · 6 Länder · 2 Sparten · 4 Usergruppen</span>
@@ -1227,7 +1260,9 @@ const I18N = {
     sec_de:"Deutsch — Rechtschreibung/Grammatik", sec_en:"Englisch — Rechtschreibung/Grammatik", sec_tr:"Übersetzungsfehler",
     th_cat:"Kategorie", th_snippet:"Fundstelle", th_note:"Hinweis",
     cat_spell:"Rechtschreibung", cat_grammar:"Grammatik", cat_structure:"Satzstellung", cat_style:"Stil", cat_translation:"Übersetzung",
-    tab_jira:"Jira-Import", tab_translate:"Übersetzung", tab_n8n:"N8N Workflow",
+    tab_jira:"Jira-Import", tab_translate:"Übersetzung", tab_n8n:"N8N Workflow", tab_todo:"To-Do",
+    todo_lead:"Offene Aktivitäten und To-Dos zum Abarbeiten — mit Status und Datum. Alles wird lokal im Browser gespeichert und bleibt nach dem Neuladen erhalten.",
+    todo_ph:"Neue Aufgabe…", todo_add:"Hinzufügen",
     tr_compare:"Vergleich anzeigen", tr_compare_hide:"Vergleich ausblenden",
     tr_orig:"Original (EN)", tr_de:"Übersetzung (DE)", tr_delta:"Delta / Verbesserung",
     trc_pass:"übersetzt", trc_warn:"teils", trc_hint:"unverändert", trc_ki:"KI",
@@ -1315,7 +1350,9 @@ const I18N = {
     sec_de:"German — spelling/grammar", sec_en:"English — spelling/grammar", sec_tr:"Translation errors",
     th_cat:"Category", th_snippet:"Location", th_note:"Note",
     cat_spell:"Spelling", cat_grammar:"Grammar", cat_structure:"Sentence structure", cat_style:"Style", cat_translation:"Translation",
-    tab_jira:"Jira import", tab_translate:"Translation", tab_n8n:"N8N workflow",
+    tab_jira:"Jira import", tab_translate:"Translation", tab_n8n:"N8N workflow", tab_todo:"To-Do",
+    todo_lead:"Open activities and to-dos to work through — with status and date. Everything is stored locally in your browser and survives a reload.",
+    todo_ph:"New task…", todo_add:"Add",
     tr_compare:"Show comparison", tr_compare_hide:"Hide comparison",
     tr_orig:"Original (EN)", tr_de:"Translation (DE)", tr_delta:"Delta / improvement",
     trc_pass:"translated", trc_warn:"partial", trc_hint:"unchanged", trc_ki:"AI",
@@ -2351,6 +2388,7 @@ function setLang(l){
   if(CURVIEW==="analyse") runAnalyse();
   if(CURVIEW==="jira") renderJiraImport();
   if(CURVIEW==="translate") renderTranslate();
+  if(CURVIEW==="todo"){ fillTodoCat(); renderTodo(); }
 }
 function loadExample(which){
   document.getElementById("jira").value = which===2 ? EX2_JIRA : EX_JIRA;
@@ -2408,7 +2446,7 @@ function saveState(){
   try{
     const wl=(document.getElementById("an-white")||{}).value||"";
     localStorage.setItem(LS_KEY, JSON.stringify({
-      tickets:TICKETS, mstate:MSTATE, dmstate:DMSTATE, ddeleted:[...DDELETED], whitelist:wl
+      tickets:TICKETS, mstate:MSTATE, dmstate:DMSTATE, ddeleted:[...DDELETED], whitelist:wl, todos:TODOS
     }));
   }catch(e){}
 }
@@ -2422,6 +2460,7 @@ function loadState(){
     if(data.dmstate && typeof data.dmstate==="object"){ Object.keys(DMSTATE).forEach(k=>delete DMSTATE[k]); Object.assign(DMSTATE,data.dmstate); }
     if(Array.isArray(data.ddeleted)){ DDELETED.clear(); data.ddeleted.forEach(x=>DDELETED.add(x)); }
     if(typeof data.whitelist==="string" && data.whitelist.trim()){ const el=document.getElementById("an-white"); if(el) el.value=data.whitelist; }
+    if(Array.isArray(data.todos)){ TODOS=data.todos.filter(x=>x&&x.id&&x.status); }
   }catch(e){}
   return true;
 }
@@ -2456,7 +2495,7 @@ function dmReset(){ DDELETED.clear(); saveState(); renderDashboard(); }
 
 function setView(v){
   CURVIEW=v;
-  ["dashboard","single","import","analyse","jira","translate","n8n"].forEach(x=>{
+  ["dashboard","single","import","analyse","jira","translate","n8n","todo"].forEach(x=>{
     document.getElementById("view-"+x).hidden = v!==x;
     document.getElementById("tab-"+x).setAttribute("aria-selected", v===x);
   });
@@ -2464,6 +2503,78 @@ function setView(v){
   if(v==="analyse") runAnalyse();
   if(v==="jira") renderJiraImport();
   if(v==="translate") renderTranslate();
+  if(v==="todo"){ fillTodoCat(); renderTodo(); }
+}
+/* ============================ To-Do register ============================ */
+const TODO_CATS={
+  app:{de:"App",en:"App"}, repo:{de:"Repo/CI",en:"Repo/CI"},
+  pipe:{de:"Pipelines",en:"Pipelines"}, cfg:{de:"Konfiguration",en:"Config"},
+  gen:{de:"Allgemein",en:"General"}
+};
+const TODO_SEED=[
+  {id:"t-app", de:"Releaseletter-Prüfer-App + Dify/n8n-Pipelines erstellt", en:"Built Releaseletter checker app + Dify/n8n pipelines", cat:"gen", status:"done", date:"2026-11-08"},
+  {id:"t-persist", de:"Persistenz (localStorage) für Tickets, Maßnahmen & Whitelist", en:"Persistence (localStorage) for tickets, measures & whitelist", cat:"app", status:"done", date:"2026-11-28"},
+  {id:"t-import", de:"Import erweitert: .xlsx, .txt/.csv und Text einfügen", en:"Broadened import: .xlsx, .txt/.csv and paste text", cat:"app", status:"done", date:"2026-11-28"},
+  {id:"t-pii", de:"Whitelist in PII-Detektor, VIN-Erkennung geschärft", en:"Whitelist wired into PII detector, VIN detection tightened", cat:"app", status:"done", date:"2026-11-28"},
+  {id:"t-merge", de:"PR #1 nach main gemergt", en:"Merged PR #1 into main", cat:"repo", status:"done", date:"2026-11-28"},
+  {id:"t-batch", de:"Gesamt-/Batch-Export über das Dashboard (alle Tickets als CSV)", en:"Dashboard-wide batch export (all tickets as CSV)", cat:"app", status:"open", date:"2026-12-01"},
+  {id:"t-altlang", de:"Alternative & Zusammenfassung auch auf Englisch ausgeben", en:"Output generated alternative & summary in English too", cat:"app", status:"open", date:"2026-12-01"},
+  {id:"t-a11y", de:"aria-live für alle dynamischen Ergebnisse (Barrierefreiheit)", en:"aria-live for all dynamic results (accessibility)", cat:"app", status:"open", date:"2026-12-01"},
+  {id:"t-tests", de:"Automatisierte Tests/CI für die Regel-Engine", en:"Automated tests/CI for the rule engine", cat:"repo", status:"open", date:"2026-12-01"},
+  {id:"t-wlurl", de:"WHITELIST_URL auf echten internen Ort setzen", en:"Set WHITELIST_URL to the real internal location", cat:"cfg", status:"open", date:"2026-12-01"},
+  {id:"t-creds", de:"Dify/n8n: Modelle & Credentials nach Import setzen", en:"Dify/n8n: set models & credentials after import", cat:"pipe", status:"open", date:"2026-12-01"},
+  {id:"t-fulltrans", de:"Volltext-Übersetzung: externe/Server-Option prüfen", en:"Full-text translation: evaluate external/server option", cat:"app", status:"open", date:"2026-12-01"}
+];
+let TODOS=TODO_SEED.map(x=>({...x}));
+let TODO_FILTER="all";
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function todoStatusLabel(s){ const de=LANG==="de";
+  return s==="done"?(de?"Erledigt":"Done"):s==="wip"?(de?"In Arbeit":"In progress"):(de?"Offen":"Open"); }
+function fillTodoCat(){ const s=document.getElementById("todo-cat"); if(!s) return; const cur=s.value;
+  s.innerHTML=Object.keys(TODO_CATS).map(k=>`<option value="${k}">${TODO_CATS[k][LANG]}</option>`).join("");
+  if(cur) s.value=cur; }
+function renderTodo(){
+  const host=document.getElementById("todo-list"); if(!host) return;
+  const de=LANG==="de";
+  const counts={open:0,wip:0,done:0}; TODOS.forEach(x=>{counts[x.status]=(counts[x.status]||0)+1;});
+  const items=TODOS.filter(x=>TODO_FILTER==="all"?true:TODO_FILTER==="open"?x.status!=="done":x.status===TODO_FILTER);
+  const order={open:0,wip:1,done:2};
+  const sorted=items.slice().sort((a,b)=>(order[a.status]-order[b.status])||(a.date<b.date?1:a.date>b.date?-1:0));
+  const rows=sorted.map(x=>{
+    const title=de?x.de:x.en; const cat=(TODO_CATS[x.cat]||TODO_CATS.gen)[LANG];
+    return `<tr class="todo-row st-${x.status}">
+      <td><button class="todo-pill tp-${x.status}" onclick="cycleTodo('${x.id}')" title="${de?'Status wechseln':'Change status'}">${todoStatusLabel(x.status)}</button></td>
+      <td class="todo-title">${escapeHtml(title)}</td>
+      <td><span class="todo-cat">${escapeHtml(cat)}</span></td>
+      <td><input type="date" class="todo-date" value="${escapeHtml(x.date||'')}" onchange="setTodoDate('${x.id}',this.value)"></td>
+      <td><button class="todo-del" onclick="delTodo('${x.id}')" title="${de?'Löschen':'Delete'}" aria-label="${de?'Löschen':'Delete'}">🗑</button></td>
+    </tr>`;
+  }).join("");
+  const fbtn=(k,lbl)=>`<button class="todo-fbtn${TODO_FILTER===k?' active':''}" onclick="setTodoFilter('${k}')">${lbl}</button>`;
+  host.innerHTML=`
+    <div class="todo-summary">
+      <span class="ts-open"><b>${counts.open||0}</b> ${de?'offen':'open'}</span>
+      <span class="ts-wip"><b>${counts.wip||0}</b> ${de?'in Arbeit':'in progress'}</span>
+      <span class="ts-done"><b>${counts.done||0}</b> ${de?'erledigt':'done'}</span>
+      <span class="todo-filters">${fbtn('all',de?'Alle':'All')}${fbtn('open',de?'Offen':'Open')}${fbtn('done',de?'Erledigt':'Done')}</span>
+    </div>
+    <div class="tscroll"><table class="todo-table">
+      <thead><tr><th>${de?'Status':'Status'}</th><th>${de?'Aufgabe':'Task'}</th><th>${de?'Bereich':'Area'}</th><th>${de?'Datum':'Date'}</th><th></th></tr></thead>
+      <tbody>${rows||`<tr><td colspan="5" class="muted-cell">${de?'Keine Einträge.':'No items.'}</td></tr>`}</tbody>
+    </table></div>`;
+}
+function cycleTodo(id){ const x=TODOS.find(t=>t.id===id); if(!x) return;
+  x.status=x.status==="open"?"wip":x.status==="wip"?"done":"open"; saveState(); renderTodo(); }
+function setTodoDate(id,v){ const x=TODOS.find(t=>t.id===id); if(x){ x.date=v; saveState(); } }
+function delTodo(id){ const i=TODOS.findIndex(t=>t.id===id); if(i>=0){ TODOS.splice(i,1); saveState(); renderTodo(); } }
+function setTodoFilter(k){ TODO_FILTER=k; renderTodo(); }
+function addTodo(){
+  const ti=document.getElementById("todo-title"), di=document.getElementById("todo-date");
+  const title=(ti.value||"").trim(); if(!title){ ti.focus(); return; }
+  const cat=(document.getElementById("todo-cat")||{}).value||"gen";
+  const date=(di&&di.value)||todayISO();
+  TODOS.unshift({id:"u"+Date.now().toString(36), de:title, en:title, cat, status:"open", date});
+  ti.value=""; if(di) di.value=""; saveState(); renderTodo();
 }
 function dbadge(verdict){
   const cls={block:"v-block",cond:"v-cond",ok:"v-ok",none:"v-none"}[verdict];
@@ -3129,8 +3240,9 @@ wireJiraUpload();
 document.getElementById("an-de").value=EX_DIFY;
 document.getElementById("an-en").value=EX2_DIFY;
 document.getElementById("an-white").value=WHITELIST_DEFAULT.join(", ");
-loadState();   // restore saved tickets, measure state and whitelist (overrides defaults)
+loadState();   // restore saved tickets, measure state, whitelist and to-dos (overrides defaults)
 const _anw=document.getElementById("an-white"); if(_anw) _anw.addEventListener("input",saveState);
+fillTodoCat(); const _td=document.getElementById("todo-date"); if(_td) _td.value=todayISO();
 document.getElementById("jira").value=EX2_JIRA;
 document.getElementById("dify").value=EX2_DIFY;
 ALT_LANG=LANG;
